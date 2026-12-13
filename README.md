@@ -23,7 +23,7 @@ Scan checks `x.y.z.1` to `x.y.z.254` on the network you enter, 32 at a time, and
 
 ## Restore our cove setup
 
-This button is specific to one installation: two RGBW strips of 100 and 97 LEDs on pins 16 and 2, a ledmap that splits them into two halves running from the clock wall, presets for a fill-then-brighten power-up, power-up preset 10, and the push button and AudioReactive turned off. Don't use it on another controller.
+This button is specific to one installation: two RGBW strips of 100 and 97 LEDs on pins 16 and 2, a ledmap that splits them into two halves running from the clock wall, presets for a fill-then-brighten power-up in the white chip's warm white, power-up preset 10, and the push button and AudioReactive turned off, a 20 fps frame cap (the fill grows one LED per frame), and Ethernet off (it connects over Wi-Fi). Don't use it on another controller.
 
 ## License
 
