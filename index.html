@@ -71,7 +71,7 @@ details[open] summary{margin-bottom:8px}
     <div class="chips" id="chips"></div>
     <p class="note" id="smsg"></p>
   </div>
-  <div class="card"><h2>Live</h2><svg id="room" viewBox="0 0 760 380" role="img" aria-label="Live view of the cove lights"></svg>
+  <div class="card" id="livecard"><h2>Live</h2><svg id="room" viewBox="0 0 760 380" role="img" aria-label="Live view of the cove lights"></svg>
     <p class="note">Top view of the room. Each dot is one LED, as the controller lights it now.</p></div>
   <div class="card" id="pcard" hidden><h2>Presets</h2><div id="presets"></div></div>
   <div class="card">
@@ -207,7 +207,10 @@ function drawRoom(n, a) {
   $('room').innerHTML = s; const c = [...$('room').querySelectorAll('circle')]; dots = []; for (let i = 0; i < c.length; i += 2) dots.push([c[i], c[i + 1]]);
 }
 async function live() {
-  try { const j = await call('/json/live', undefined, 3000); const L = j.leds || [], seg = (st && st.seg) || [];
+  try { const j = await call('/json/live', undefined, 3000);
+    // builds without live JSON answer {"error":4}: hide the panel and stop asking
+    if (!Array.isArray(j.leds)) { $('livecard').hidden = true; clearInterval(liveT); return; }
+    $('livecard').hidden = false; const L = j.leds, seg = (st && st.seg) || [];
     const a = seg.length > 1 ? seg[0].len : L.length; drawRoom(L.length, a);
     L.forEach((h, i) => { const c = '#' + String(h).slice(-6), dark = /^#0{6}$/.test(c), d = dots[i]; if (!d) return;
       d[1].setAttribute('fill', dark ? '#2b2420' : c); d[0].setAttribute('fill', c); d[0].setAttribute('opacity', dark ? 0 : 0.3); });
