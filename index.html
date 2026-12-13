@@ -51,7 +51,8 @@ details[open] summary{margin-bottom:8px}
 
 <section class="card" id="connect">
   <h2>Find your controller</h2>
-  <div class="row"><input id="ip" inputmode="decimal" placeholder="192.168.1.6" autocomplete="off"><button class="main" id="go">Connect</button></div>
+  <div class="row"><input id="ip" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="192.168.1.6 or wled-413f58.local" autocomplete="off"><button class="main" id="go">Connect</button></div>
+  <p class="note" id="nameNote" hidden></p>
   <p class="note">Or scan your home network. Your phone must be on the same Wi-Fi.</p>
   <div class="row"><input id="net" inputmode="decimal" value="192.168.1" aria-label="Network to scan"><button id="scan">Scan</button></div>
   <div class="bar" id="bar" hidden><i></i></div>
@@ -111,17 +112,24 @@ const isWled = j => j && (j.brand === 'WLED' || j.ver) && j.leds;
 
 // ---- connecting
 function hostOf(v) { v = v.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); return v; }
-async function connect(v) {
-  const h = hostOf(v); if (!h) return;
-  $('cmsg').textContent = 'Connecting to ' + h + '…'; $('cmsg').className = 'note'; $('blocked').hidden = true;
-  try {
-    const info = await call('/json/info', undefined, 5000, 'http://' + h);
-    if (!isWled(info)) throw new Error('not a WLED controller');
-    ip = h; base = 'http://' + h; localStorage.setItem('coveIp', h); start(info);
-  } catch (e) {
-    $('cmsg').textContent = 'Could not reach ' + h + '. Check it is on, and that this phone is on the home Wi-Fi.'; $('cmsg').className = 'note bad';
-    showLinks(h);
+// Each controller also has a network name (mDNS), like wled-413f58.local. It is remembered as a fallback for when the IP changes;
+// whether the phone can look up .local names depends on its system (iPhone, Mac and Windows can; Android only on newer versions).
+async function connect(v, fallbacks = []) {
+  const tries = [...new Set([hostOf(v), ...fallbacks].filter(Boolean))]; if (!tries.length) return;
+  $('cmsg').className = 'note'; $('blocked').hidden = true;
+  for (const h of tries) {
+    $('cmsg').textContent = 'Connecting to ' + h + '…';
+    try {
+      const info = await call('/json/info', undefined, 5000, 'http://' + h);
+      if (!isWled(info)) continue;
+      base = 'http://' + h; ip = h;
+      try { const m = (await call('/json/cfg')).id.mdns; if (m) localStorage.setItem('coveName', m + '.local'); } catch (e) {}
+      localStorage.setItem('coveIp', /\.local$/.test(h) && info.ip ? info.ip : h);
+      return start(info);
+    } catch (e) {}
   }
+  $('cmsg').textContent = 'Could not reach ' + tries.join(' or ') + '. Check it is on, and that this phone is on the home Wi-Fi.'; $('cmsg').className = 'note bad';
+  showLinks(tries[0]);
 }
 function showLinks(h) {
   if (location.protocol !== 'https:') return;
@@ -244,9 +252,11 @@ $('ip').onkeydown = e => { if (e.key === 'Enter') connect($('ip').value); };
 $('scan').onclick = scan;
 $('who').onclick = () => { $('control').hidden = true; $('connect').hidden = false; clearInterval(liveT); clearInterval(stateT); };
 (async () => {
+  if (localStorage.getItem('coveName')) { $('nameNote').hidden = false; $('nameNote').textContent = 'Its network name is ' + localStorage.getItem('coveName') + '. If its address changes, the app tries that name too.'; }
   if (ip) { $('ip').value = ip; $('net').value = ip.split('.').slice(0, 3).join('.'); }
   if (location.protocol === 'http:') { try { const info = await call('/json/info', undefined, 3000, ''); if (isWled(info)) { base = ''; ip = location.host; return start(info); } } catch (e) {} }
-  if (ip) connect(ip);
+  const name = localStorage.getItem('coveName');
+  if (ip || name) connect(ip, [name]);
 })();
 </script>
 </body>
