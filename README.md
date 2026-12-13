@@ -1,0 +1,26 @@
+# Cove
+
+A one-page phone remote for a WLED light controller: find it on the home network, turn it on and off, set brightness and colour, run presets, and watch the LEDs live.
+
+Open it at **https://debkosh.github.io/wled-cove/**.
+
+## Reaching the controller
+
+The page is served over https and the controller speaks plain http on the home network. Browsers handle that differently:
+
+- **Chrome (Android and desktop)** asks once for permission to reach devices on the local network, then works, including the scan.
+- **Safari and Firefox** block it. The page then offers links that open the controller directly.
+
+Under **Set up the controller**, *Copy this app to the controller* uploads this page to the controller as `cove.htm`. Opened from there (`http://<controller>/cove.htm`) it works in every browser.
+
+## Scan
+
+Scan checks `x.y.z.1` to `x.y.z.254` on the network you enter, 32 at a time, and lists every WLED that answers `/json/info`.
+
+## Restore our cove setup
+
+This button is specific to one installation: two RGBW strips of 100 and 97 LEDs on pins 16 and 2, a ledmap that splits them into two halves running from the clock wall, presets for a fill-then-brighten power-up, power-up preset 10, and the push button and AudioReactive turned off. Don't use it on another controller.
+
+## License
+
+MIT
