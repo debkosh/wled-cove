@@ -177,7 +177,7 @@ $('on').onclick = () => { const p = named('cove on'); act(p ? { ps: +p } : { on:
 $('off').onclick = () => { const p = named('cove off'); act(p ? { ps: +p } : { on: false }, 'Turning off'); };
 let briT = 0;
 $('bri').oninput = e => { $('briv').textContent = Math.round(e.target.value / 2.55) + '%'; clearTimeout(briT); briT = setTimeout(() => act({ on: true, bri: +e.target.value }), 120); };
-const COLOURS = [['Warm white', [0, 0, 0, 255], '#ffe2bd'], ['Amber mix', [255, 110, 20, 160], '#ffc07a'], ['Soft amber', [255, 80, 5, 60], '#ffb070'], ['Candle', [255, 60, 0, 20], '#ff9040']];
+const COLOURS = [['Warm', [0, 0, 0, 255], '#ffe2bd'], ['Natural', [110, 120, 130, 255], '#fff4e6'], ['Cool', [203, 219, 255, 255], '#e6eeff']];
 COLOURS.forEach(([n, c, sw]) => { const b = document.createElement('button'); b.className = 'chip'; b.innerHTML = `<i style="background:${sw}"></i>${n}`;
   b.onclick = () => act({ on: true, seg: (st ? st.seg : [{ id: 0 }]).map(s => ({ id: s.id, col: [c], pal: 0 })) }, n); $('chips').append(b); });
 function drawPresets() {
