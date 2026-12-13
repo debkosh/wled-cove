@@ -15,7 +15,7 @@ Under **Set up the controller**, *Copy this app to the controller* uploads this 
 
 ## Network name (mDNS)
 
-Every WLED controller also announces a name on the network, like `wled-413f58.local`. You can type that instead of the IP. Once connected, the app remembers the name and tries it when the saved IP stops answering, for example after the router hands out a new address. A browser can look up a `.local` name only if the phone's system can: iPhone, Mac and Windows do, Android only on recent versions. A browser cannot list the names on the network, so finding an unknown controller still needs Scan.
+Every WLED controller also announces a name on the network, like `wled.local`. You can type that instead of the IP. Once connected, the app remembers the name and tries it when the saved IP stops answering, for example after the router hands out a new address. A browser can look up a `.local` name only if the phone's system can: iPhone, Mac and Windows do, Android only on recent versions. A browser cannot list the names on the network, so finding an unknown controller still needs Scan.
 
 ## Scan
 
